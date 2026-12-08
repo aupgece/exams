@@ -290,19 +290,31 @@ input,select,textarea{font-size:16px}
 .sbr-rm{color:var(--mu);font-size:.8rem}
 </style>
 <style id="apStyle"></style>
-<style>.credits{display:block;text-align:center;padding:22px 12px 8px;font-size:.8rem;color:var(--mu)}.credits b{color:var(--ti);font-weight:600}@media print{.credits{display:none}}</style>
+<style>.credits{display:block;text-align:center;padding:22px 12px 8px;font-size:.8rem;color:var(--mu)}.credits b{color:var(--ti);font-weight:600}@media print{.credits{display:none}}
+.dsw{display:inline-flex;margin:12px 8px 0 0;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden;vertical-align:top}.dsw button{background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:0;min-height:32px;padding:4px 16px;font-size:.85rem;font-weight:700}.dsw button.on{background:var(--gold);color:#1d1a0e}.decb{vertical-align:top}@media print{.dsw,#welcome{display:none!important}}
+#welcome{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,var(--nv),var(--pb));color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}#welcome .wc{width:100%;max-width:460px;text-align:center}#welcome img{width:72px;height:72px;border-radius:18px;margin-bottom:14px}#welcome h1{font-size:1.9rem;line-height:1.15;margin:0 0 6px}#welcome .ws{margin:0 0 24px;color:var(--gold);font-size:1.25rem;font-weight:700}#welcome .wd{display:flex;flex-direction:column;gap:12px}#welcome .wd button{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:14px;padding:16px 18px;min-height:72px;font-size:1.05rem;font-weight:800;flex-direction:column;gap:2px}#welcome .wd button small{font-weight:400;font-size:.82rem;opacity:.85}#welcome .wd button:first-child{background:var(--gold);color:#1d1a0e;border-color:var(--gold)}#welcome .wd button:hover{filter:brightness(1.08)}#welcome .wd button.wsm{align-self:center;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;min-height:0;padding:7px 18px;margin-top:10px;font-size:.85rem;font-weight:700}</style>
 </head>
 <body>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wcT" hidden><div class="wc">
+  <img src="icon-192.png?v=3" alt="" onerror="this.hidden=true">
+  <h1 id="wcT">Welcome to Examination Portal</h1>
+  <p class="ws">Department of Electrical Engineering</p>
+  <div class="wd">
+    <button type="button" data-w="ee">Electrical Engineering Department<small>EE &middot; Invigilation duties, swaps &amp; standby</small></button>
+    <button type="button" data-w="cse" class="wsm">C&amp;SE Department</button>
+  </div>
+</div></div>
 <div id="pendBar" hidden><span id="pendTx"></span><b id="pendGo"></b></div>
 <header class="bar"><div class="tr"><button id="bInst">⬇ Install app</button><button id="adminBtn">🔒 Admin</button></div><div class="wrap">
-    <div class="ttl"><img class="logo" src="icon-192.png?v=3" alt="EE Exams" width="48" height="48" onerror="this.hidden=true"><h1>Invigilation Duty Roster</h1><span id="st" class="st"></span></div>
-    <p class="sub">Department of Electrical Engineering · Examination duty allocation, standby arrangements and duty swap coordination · Managed by the DEC</p>
+    <div class="ttl"><img class="logo" src="icon-192.png?v=3" alt="Exams" id="deptLogo" width="48" height="48" onerror="this.hidden=true"><h1 id="deptH1">Invigilation Duty Roster</h1><span id="st" class="st"></span></div>
+    <p class="sub" id="deptSub">Department of Electrical Engineering · Examination duty allocation, standby arrangements and duty swap coordination · Managed by the DEC</p>
+    <div class="dsw" id="dsw" role="group" aria-label="Department"><button type="button" id="bHome" title="Back to portal home" style="background:rgba(255,255,255,.08)">🏠</button><button type="button" data-dept="ee">EE</button><button type="button" data-dept="cse">C&amp;SE</button></div>
     <button class="decb" id="bDec" type="button">📞 DEC members</button>
     <div class="btns">
       <button class="b1" id="bBoard"><span class="lg">📋 See Posted Swaps<br><small>Open &amp; pending swap requests</small></span><span class="sm">📋<br>Posted</span></button>
       <button class="b1" id="bDone"><span class="lg">✅ Approved Swapped<br><small>Swaps taken &amp; approved by DEC</small></span><span class="sm">✅<br>Approved</span></button>
       <button class="b2" id="bSwap"><span class="lg">🔄 Swap My Duty<br><small>Post a swap request</small></span><span class="sm">🔄<br>Swap Duty</span></button>
-      <button class="b1" id="bStandby"><span class="lg">🆘 Request DEC<br><small>For any query – Mr. Sharoze Sohail (DEC Member)</small></span><span class="sm">🆘<br>DEC</span></button>
+      <button class="b1" id="bStandby"><span class="lg">🆘 Request DEC<br><small id="decSub">For any query – Mr. Sharoze Sohail (DEC Member)</small></span><span class="sm">🆘<br>DEC</span></button>
       <button class="b1" id="bSbr"><span class="lg">🛡️ Standby Roster<br><small>Standby invigilators by slot</small></span><span class="sm">🛡️<br>Standby</span></button>
     </div>
 </div></header>
@@ -326,7 +338,7 @@ input,select,textarea{font-size:16px}
   </div>
   <div id="list"></div>
   <div class="fl"><button class="link" id="bTheme" hidden style="display:none">Theme: Auto</button></div>
-  <section id="adminPanel" hidden=""><div style="display:flex;justify-content:space-between;align-items:center"><b>Admin: upload duty data</b><button class="link" id="lock">Lock</button></div>
+  <section id="adminPanel" hidden=""><div style="display:flex;justify-content:space-between;align-items:center"><b>Admin: upload duty data <span class="tag" id="admDept"></span></b><button class="link" id="lock">Lock</button></div>
     <p>Upload a CSV or the Excel duty roster (.xlsx). CSV header: <code>id,name,phone,date,start,end,exam,venue,role</code> (phone like 923001234567)</p>
     <input type="file" id="file" accept=".csv,text/csv,.xlsx,.xls">
     <textarea id="csv" class="csv" style="width:100%;margin-top:8px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:8px" placeholder="…or paste CSV here"></textarea>
@@ -358,6 +370,14 @@ input,select,textarea{font-size:16px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/* ===== Departments: each one has its own roster, swaps, standby, DEC list, announcements and admin login ===== */
+const DEPTS={
+ ee:{id:'ee',short:'EE',full:'Electrical Engineering',root:'duty_lookup/',pfx:'',ntfy:'ece-swap-bpzp5ysiw',dec:'Mr. Sharoze Sohail (DEC Member)'},
+ cse:{id:'cse',short:'C&SE',full:'Computer & Software Engineering',root:'duty_lookup/dept_cse/',pfx:'cse_',ntfy:'',dec:'the DEC'}
+};
+const DEPT=(()=>{let id='';try{id=(new URLSearchParams(location.search).get('dept')||'').toLowerCase();if(!DEPTS[id])id=localStorage.getItem('dept')||''}catch(e){}return DEPTS[id]||DEPTS.ee})();
+try{localStorage.setItem('dept',DEPT.id)}catch(e){}
+const DK=DEPT.pfx,IS_EE=DEPT.id==='ee';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SAMPLE=`id,name,phone,date,start,end,exam,venue,role
@@ -367,8 +387,8 @@ S2,Sara Khan,923001110002,2026-10-12,09:00,12:00,Anatomy Paper 1,Hall A,Invigila
 S2,Sara Khan,923001110002,2026-10-19,09:00,11:30,Pharmacology,Room 204,Reliever
 S3,Omar Nasser,923001110003,2026-10-14,14:00,17:00,Pathology Paper 1,Hall C,Invigilator
 S4,Hina Malik,923001110004,2026-10-16,09:00,12:00,Biochemistry,Hall A,Invigilator`;
-const ld=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(DK+k))||[]}catch(e){return[]}};
+const sv=(k,v)=>{try{localStorage.setItem(DK+k,JSON.stringify(v))}catch(e){}};
 const nr=a=>(a.forEach(r=>{if(r&&r.role)r.role=String(r.role).replace(/^(invigilator)\s*\d+$/i,'$1')}),a);
 let data=nr(ld('duty2')),swaps=ld('swaps2'),isAdmin=false;
 let standbys=[];
@@ -491,7 +511,7 @@ const fmtY=d=>{const x=pd(d);return x?x.toLocaleDateString(undefined,{weekday:'s
 function printSheet(title,meta,tbl,note){
   let sh=$('prSheet');if(!sh){sh=document.createElement('div');sh.id='prSheet';document.body.appendChild(sh)}
   const now=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
-  sh.innerHTML=`<div class="ph"><img src="icon-192.png?v=3" alt="" onerror="this.hidden=true"><div><h2>${esc(title)}</h2><div class="s">Electrical Engineering · Invigilation Duty Roster</div></div><div class="d">Printed on<br><b>${esc(now)}</b></div></div><div class="mt">${meta.map(([k,v])=>`<span>${esc(k)}: <b>${esc(v)}</b></span>`).join('')}</div>${tbl}<div class="ft"><span>${esc(note||'')}</span><span>EE Exams</span></div>`;
+  sh.innerHTML=`<div class="ph"><img src="icon-192.png?v=3" alt="" onerror="this.hidden=true"><div><h2>${esc(title)}</h2><div class="s">${esc(DEPT.full)} · Invigilation Duty Roster</div></div><div class="d">Printed on<br><b>${esc(now)}</b></div></div><div class="mt">${meta.map(([k,v])=>`<span>${esc(k)}: <b>${esc(v)}</b></span>`).join('')}</div>${tbl}<div class="ft"><span>${esc(note||'')}</span><span>${esc(DEPT.short)} Exams</span></div>`;
   document.body.classList.add('pr1');setTimeout(()=>window.print(),50)}
 function printFM(k){
   const act=EFF.filter(r=>key(r)===k),given=HAND.filter(h=>h.fromK===k).map(h=>({id:k,name:h.from,date:h.date,start:h.start,end:h.end,exam:h.exam,venue:h.venue,role:h.role,_to:h.to}));
@@ -552,19 +572,19 @@ function needData(){if(!data.length){open('<h2>No data yet</h2><p>Duty data has 
 function post(i,note,quiet){const r=data[i];
   const s={id:Date.now(),k:key(r),name:r.name,phone:r.phone||'',date:r.date,start:r.start,end:r.end,exam:r.exam,venue:r.venue,note:note||'',approved:false};
   swaps.unshift(s);sv('swaps2',swaps);if(!quiet)board();cloud('swaps/'+s.id,s)}
-const NTFY_TOPIC='ece-swap-bpzp5ysiw';
+const NTFY_TOPIC=DEPT.ntfy;
 function notifyAdmin(o){if(!NTFY_TOPIC)return;
   try{fetch('https://ntfy.sh/'+NTFY_TOPIC,{method:'POST',body:(o.type==='standby'?'DEC request: ':'New swap request awaiting approval: ')+o.name+', '+fmt(o.date)+(o.start?' '+[o.start,o.end].filter(Boolean).join('-'):'')+(o.query?' – '+o.query:''),headers:{Title:o.type==='standby'?'DEC request':'Swap request pending',Priority:'high',Tags:'bell',Click:location.origin+location.pathname}}).catch(()=>{})}catch(e){}}
 function notifyTake(s,p,g){if(!NTFY_TOPIC)return;
   try{fetch('https://ntfy.sh/'+NTFY_TOPIC,{method:'POST',body:'Swap taken, awaiting your approval: '+p.name+' took '+s.name+"'s duty on "+fmt(s.date)+(s.start?' '+[s.start,s.end].filter(Boolean).join('-'):'')+(g?' and gave '+fmt(g.date)+' '+[g.start,g.end].filter(Boolean).join('-'):''),headers:{Title:'Swap taken - approval needed',Priority:'high',Tags:'bell',Click:location.origin+location.pathname}}).catch(()=>{})}catch(e){}}
 // Admin WhatsApp number (digits only, with country code, e.g. 923001234567). Leave blank to pick the contact in WhatsApp.
 const ADMIN_PHONE='';
-let adminPh=ADMIN_PHONE;try{adminPh=localStorage.getItem('adminPh')||ADMIN_PHONE}catch(e){}
+let adminPh=ADMIN_PHONE;try{adminPh=localStorage.getItem(DK+'adminPh')||ADMIN_PHONE}catch(e){}
 const adminMsg=o=>`Hello Admin,\n*${nt(o.name)}*${o.role?' ('+o.role+')':''} has requested a duty swap, pending your approval.\n\n${fmt(o.date)}${o.start?' · '+[o.start,o.end].filter(Boolean).join('–'):''}${o.exam?' · '+o.exam:''}${o.venue?' · '+o.venue:''}\nMobile: ${o.phone}${o.note?'\nNote: '+o.note:''}\n\nApprove in app: ${location.origin+location.pathname}\nThank you.`;
 const adminLink=o=>'https://wa.me/'+ph(adminPh)+'?text='+encodeURIComponent(adminMsg(o));
 const standbyAdminMsg=o=>`Hello Admin,\n*${nt(o.name)}*${o.role?' ('+o.role+')':''} has sent a request to DEC.\n\n${o.query?'Query: '+o.query+'\n\n':''}${o.date?fmt(o.date)+(o.start?' · '+[o.start,o.end].filter(Boolean).join('–'):'')+(o.exam?' · '+o.exam:'')+(o.venue?' · '+o.venue:'')+'\n':''}Mobile: ${o.phone}\n\nThank you.`;
 function standbyFlow(){if(needData())return;
-  open(`<h2>🆘 Request DEC</h2><p style="color:var(--mu)">Your request goes to Mr. Sharoze Sohail (DEC Member).</p><label>1. Who are you?</label><select id="sy1"><option value="">Select your name</option>${staffOpts()}</select><div id="sy2"></div><div id="sy3"></div>`);
+  open(`<h2>🆘 Request DEC</h2><p style="color:var(--mu)">Your request goes to ${DEPT.dec}.</p><label>1. Who are you?</label><select id="sy1"><option value="">Select your name</option>${staffOpts()}</select><div id="sy2"></div><div id="sy3"></div>`);
   $('sy1').onchange=()=>{const k=$('sy1').value;$('sy3').innerHTML='';
     $('sy2').innerHTML=k?`<label>2. Your query *</label><textarea id="sq" rows="3" maxlength="500" style="width:100%" placeholder="Write your query or request for DEC (e.g. need a standby invigilator, duty clash, room issue…)"></textarea><label>3. Related duty (optional)</label><select id="sy2s"><option value="">No specific duty</option>${dutyOpts(k)}</select><p id="sqm" style="color:var(--dg);margin:4px 0"></p><button class="b b2" id="sqGo" style="width:100%">Send request</button>`:'';
     if(k)$('sqGo').onclick=()=>{const q=$('sq').value.trim(),v=$('sy2s').value;
@@ -901,7 +921,7 @@ const slotEnd=r=>{const d=pd(r.date),m=String(r.end||'').match(/(\d{1,2})\s*[:.]
 const BEE=[["2026-11-02","0900-1100","BEEE-F-26-A-1477","I","CE100","Information and Communication Technologies (ICT)-3374","Dr. Sher Ali","0345-1887696"],["2026-11-02","0900-1100","BEEE-F-26-B-1478","I","CE100","Information and Communication Technologies (ICT)-2926","Dr. Sher Ali","0345-1887696"],["2026-11-02","0900-1100","BEEP-F-24-A-1041","V","EE329","Microprocessors Interfacing and Applications-127","Mr. Muhammad Atique Ur Rehman","0336-5808657"],["2026-11-02","0900-1100","BEEP-F-26-A-1479","I","CE100","Information and Communication Technologies (ICT)-2824","Dr. Sher Ali","0345-1887696"],["2026-11-02","0900-1100","BEEP-F-26-B-1480","I","CE100","Information and Communication Technologies (ICT)-2835","Dr. Hira Sana",""],["2026-11-02","0900-1100","BEET-F-23-A-906","VII","EE319","RF Circuit Design-787","Dr. Sarah Saeed","0333-9206575"],["2026-11-02","0900-1100","BEET-F-24-A-1043","V","EE329","Microprocessors Interfacing and Applications-462","Mr. Muhammad Ali Raza","0300-9797315"],["2026-11-02","0900-1100","BEET-F-24-B-1044","V","EE329","Microprocessors Interfacing and Applications-396","Mr. Muhammad Ali Raza","0300-9797315"],["2026-11-02","0900-1100","BEET-F-26-A-1481","I","CE100","Information and Communication Technologies (ICT)-3135","Dr. Hira Sana",""],["2026-11-02","0900-1100","BEEV-F-26-A-1482","I","CE100","Information and Communication Technologies (ICT)-3015","Dr. Hira Sana",""],["2026-11-02","1200-1400","BEEE-F-22-A-782","IX","EE376","Digital Communications-2435","Mr. Arslan Khalid",""],["2026-11-02","1200-1400","BEEE-F-25-A-1290","III","CE215","Data Structures and Algorithms-1216","Ms. Saba Mumtaz","0331-5531536"],["2026-11-02","1200-1400","BEEE-F-25-B-1291","III","CE215","Data Structures and Algorithms-1498","Ms. Saba Mumtaz","0331-5531536"],["2026-11-02","1200-1400","BEEP-F-25-A-1292","III","CE215","Data Structures and Algorithms-291","Ms. Saba Mumtaz","0331-5531536"],["2026-11-02","1200-1400","BEEP-F-25-B-1293","III","CE215","Data Structures and Algorithms-1959","Ms. Saba Mumtaz","0331-5531536"],["2026-11-02","1200-1400","BEET-F-25-A-1294","III","CE215","Data Structures and Algorithms-1392","Ms. Sidrish Ehsan",""],["2026-11-02","1200-1400","BEEV-F-25-A-1295","III","CE215","Data Structures and Algorithms-1528","Dr. Syed Ahmed Pasha",""],["2026-11-02","1500-1700","BEEE-F-22-A-782","IX","EE209","Electronic Circuit Design-2505","Mr. Muhammad Hasnain Amin","03394022196"],["2026-11-02","1500-1700","BEEE-F-22-A-782","IX","MT489","Occupational Health and Safety-2510","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-02","1500-1700","BEEE-F-23-A-903","VII","EE406","Linear Integrated Circuit Design-1407","Dr. Shahzad Ahmad",""],["2026-11-02","1500-1700","BEEE-F-24-A-1039","V","EE329","Microprocessors Interfacing and Applications-1824","Mr. Hussain Asif","0349-9023665"],["2026-11-02","1500-1700","BEEE-F-24-B-1040","V","EE329","Microprocessors Interfacing and Applications-1033","Mr. Hussain Asif","0349-9023665"],["2026-11-03","0900-1100","BEEE-F-22-A-782","IX","EE211","Electricity and Magnetism-3760","Ms. Amna Azhar",""],["2026-11-03","0900-1100","BEEE-F-22-A-782","IX","EE347","Power Distribution and Utilization Systems-3686","Dr. Muhammad Ashiq Hussain","0334-9293039"],["2026-11-03","0900-1100","BEEE-F-22-A-782","IX","EE381","Power Electronics |-2431","Mr. Sami Ullah","0333-5370670"],["2026-11-03","0900-1100","BEEE-F-24-A-1039","V","EE241","Electrical Machines-1822","Ms. Seema Tahir","0335-9185742"],["2026-11-03","0900-1100","BEEE-F-24-B-1040","V","EE241","Electrical Machines-1031","Dr. Hira Sana",""],["2026-11-03","0900-1100","BEEE-F-26-A-1477","I","EL170","Functional English-3370","Ms. Amna Khan","03169747511"],["2026-11-03","0900-1100","BEEE-F-26-B-1478","I","EL170","Functional English-2922","Ms. Amna Khan","03169747511"],["2026-11-03","0900-1100","BEEP-F-24-A-1041","V","EE241","Electrical Machines-125","Dr. Hira Sana",""],["2026-11-03","0900-1100","BEEP-F-26-A-1479","I","EL170","Functional English-2820","Ms. Tehreem Ijaz","03005018404"],["2026-11-03","0900-1100","BEEP-F-26-B-1480","I","EL170","Functional English-2831","Ms. Tehreem Ijaz","03005018404"],["2026-11-03","0900-1100","BEET-F-24-A-1043","V","EE241","Electrical Machines-460","Ms. Seema Tahir","0335-9185742"],["2026-11-03","0900-1100","BEET-F-24-B-1044","V","EE241","Electrical Machines-394","Ms. Seema Tahir","0335-9185742"],["2026-11-03","0900-1100","BEET-F-26-A-1481","I","EL170","Functional English-3131","Ms. Khansa Riaz","03336357826"],["2026-11-03","0900-1100","BEEV-F-26-A-1482","I","EL170","Functional English-3012","Ms. Khansa Riaz","03336357826"],["2026-11-03","1200-1400","BEEE-F-25-A-1290","III","HU215","Ethics-1222","Mr. Raham Maula","03495151800"],["2026-11-03","1200-1400","BEEE-F-25-B-1291","III","HU215","Ethics-1504","Mr. Raham Maula","03495151800"],["2026-11-03","1200-1400","BEEP-F-25-A-1292","III","HU215","Ethics-297","Mr. Raham Maula","03495151800"],["2026-11-03","1200-1400","BEEP-F-25-B-1293","III","HU215","Ethics-1965","Ms. Hadiqa Sohail","03329001932"],["2026-11-03","1200-1400","BEET-F-25-A-1294","III","HU215","Ethics-1398","Ms. Hadiqa Sohail","03329001932"],["2026-11-03","1200-1400","BEEV-F-25-A-1295","III","HU215","Ethics-1533","Ms. Hadiqa Sohail","03329001932"],["2026-11-03","1500-1700","BEEE-F-22-A-782","IX","MA220","Linear Algebra and Transforms-2507","Dr. Saba Javaid",""],["2026-11-03","1500-1700","BEEE-F-22-A-782","IX","MA201","Linear Algebra-2439","Dr. Saba Javaid",""],["2026-11-03","1500-1700","BEEP-F-23-A-905","VII","EE446","Power Systems Analysis-710","Dr. Ashfaq Ahmad","0344-9893934"],["2026-11-04","0900-1100","BEEE-F-22-A-782","IX","CE351","Artificial Intelligence for Engineers-2429","Dr. Ashfaq Ahmad","0344-9893934"],["2026-11-04","0900-1100","BEEE-F-26-A-1477","I","MA110","Calculus & Analytical Geometry-3371","Dr. Ambreen Khan","03335367190"],["2026-11-04","0900-1100","BEEE-F-26-B-1478","I","MA110","Calculus & Analytical Geometry-2923","Dr. Ambreen Khan","03335367190"],["2026-11-04","0900-1100","BEEP-F-23-A-905","VII","EE475","Analog & Digital Communication-703","Dr. Sher Ali","0345-1887696"],["2026-11-04","0900-1100","BEEP-F-24-A-1041","V","EE318","Artificial Intelligence for Engineers-131","Dr. Ashfaq Ahmad","0344-9893934"],["2026-11-04","0900-1100","BEEP-F-26-A-1479","I","MA110","Calculus & Analytical Geometry-2821","Dr. Sameena Bibi","03115225033"],["2026-11-04","0900-1100","BEEP-F-26-B-1480","I","MA110","Calculus & Analytical Geometry-2832","Dr. Sameena Bibi","03115225033"],["2026-11-04","0900-1100","BEET-F-26-A-1481","I","MA110","Calculus & Analytical Geometry-3132","Ms. Sabah Noor","03335487159"],["2026-11-04","0900-1100","BEEV-F-26-A-1482","I","MA110","Calculus & Analytical Geometry-3011","Ms. Sabah Noor","03335487159"],["2026-11-04","1200-1400","BEEE-F-22-A-782","IX","EE107","Fundamentals of Chemistry-2433","Ms. Hajira Ahmed",""],["2026-11-04","1200-1400","BEEE-F-23-A-903","VII","EE429","FPGA Based Design-1405","Mr. Muhammad Atique Ur Rehman","0336-5808657"],["2026-11-04","1200-1400","BEEE-F-24-B-1040","V","EE338","Digital Signal Processing-1035","Dr. Syed Ahmed Pasha",""],["2026-11-04","1200-1400","BEEP-F-22-A-784","IX","EE107","Fundamentals of Chemistry-3764","Ms. Batool Zehra",""],["2026-11-04","1200-1400","BEET-F-22-A-786","IX","EE107","Fundamentals of Chemistry-3768","Ms. Hajira Ahmed",""],["2026-11-04","1200-1400","BEET-F-23-A-906","VII","EE460","Computer Communication Networks-780","Mr. Sharoze Sohail","0334-1051096"],["2026-11-04","1200-1400","BEET-F-24-A-1043","V","EE338","Digital Signal Processing-467","Dr. Muhammad Imran Farid","0332-7788566"],["2026-11-04","1200-1400","BEET-F-24-B-1044","V","EE338","Digital Signal Processing-401","Ms. Syeda Hiba Hareem Tayyab","0334-5889328"],["2026-11-04","1500-1700","BEEE-F-25-A-1290","III","MT409","Occupational Health and Safety-1220","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-04","1500-1700","BEEE-F-25-B-1291","III","MT409","Occupational Health and Safety-1502","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-04","1500-1700","BEEP-F-25-A-1292","III","MT409","Occupational Health and Safety-295","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-04","1500-1700","BEEP-F-25-B-1293","III","MT409","Occupational Health and Safety-1963","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-04","1500-1700","BEEV-F-25-A-1295","III","MT409","Occupational Health and Safety-1532","Mr. Muhammad Ammar Arshad","03004121260"],["2026-11-05","0900-1100","BEEE-F-23-A-903","VII","EM436","Engineering Management & Entrepreneurship-1404","Ms. Aqeela Anwar","03345527553"],["2026-11-05","0900-1100","BEEE-F-26-A-1477","I","EE101","Electric Circuit Analysis-3372","Ms. Ambreen Javed",""],["2026-11-05","0900-1100","BEEE-F-26-B-1478","I","EE101","Electric Circuit Analysis-2924","Mr. Sami Ullah","0333-5370670"],["2026-11-05","0900-1100","BEET-F-23-A-906","VII","EE437","Transmission and Switching Systems-782","Dr. Muhammad Ashiq Hussain","0334-9293039"],["2026-11-05","0900-1100","BEET-F-26-A-1481","I","EE101","Electric Circuit Analysis-3133","Dr. Qumrish Arooj",""],["2026-11-05","1200-1400","BEEE-F-22-A-782","IX","EE407","VLSI Design-2427","Mr. Muhammad Hasnain Amin","03394022196"],["2026-11-05","1200-1400","BEEE-F-25-A-1290","III","EE223","Digital Logic Design-1214","Mr. Hafiz Muhammad Talha","03454031973"],["2026-11-05","1200-1400","BEEE-F-25-B-1291","III","EE223","Digital Logic Design-1496","Dr. Shahzad Ahmad",""],["2026-11-05","1200-1400","BEEP-F-23-A-905","VII","EM332","Engineering Economics-702","Ms. Aqeela Anwar","03345527553"],["2026-11-05","1200-1400","BEEP-F-25-A-1292","III","EE223","Digital Logic Design-289","Ms. Syeda Hiba Hareem Tayyab","0334-5889328"],["2026-11-05","1200-1400","BEEP-F-25-B-1293","III","EE223","Digital Logic Design-1957","Ms. Ambreen Javed",""],["2026-11-05","1200-1400","BEET-F-25-A-1294","III","EE223","Digital Logic Design-1390","Mr. Sharoze Sohail","0334-1051096"],["2026-11-05","1200-1400","BEEV-F-25-A-1295","III","EE223","Digital Logic Design-1526","Ms. Syeda Hiba Hareem Tayyab","0334-5889328"],["2026-11-05","1500-1700","BEEE-F-22-A-782","IX","MA106","Differential Equations-2438","Mr. Ch Muhammad Afag Aslam","03345885554"],["2026-11-05","1500-1700","BEEE-F-22-A-782","IX","FL201","Foreign Language French-3726","Mr. Aamir Hussain",""],["2026-11-06","0900-1100","BEEE-F-23-A-903","VII","EE314","Antenna and Wave Propagation-1399","Mr. Touseef Ur Rehman",""],["2026-11-06","0900-1100","BEEE-F-24-A-1039","V","MT473","Laser & Its Applications-1829","Dr. Ahsan Sarwar Rana","03334300150"],["2026-11-06","0900-1100","BEEE-F-24-B-1040","V","MT473","Laser & Its Applications-1038","Dr. Ahsan Sarwar Rana","03334300150"],["2026-11-06","0900-1100","BEEE-F-25-A-1290","III","MA214","Complex Variables and Transforms-1213","Dr. Tehreem",""],["2026-11-06","0900-1100","BEEE-F-25-B-1291","III","MA214","Complex Variables and Transforms-1495","Dr. Tehreem",""],["2026-11-06","0900-1100","BEEP-F-24-A-1041","V","EE375","Communication Systems-129","Mr. Arslan Khalid",""],["2026-11-06","0900-1100","BEET-F-24-A-1043","V","EE375","Communication Systems-464","Dr. Waseem Khan","0333-5531093"],["2026-11-06","0900-1100","BEET-F-24-B-1044","V","EE375","Communication Systems-398","Dr. Waseem Khan","0333-5531093"],["2026-11-06","0900-1100","BEET-F-25-A-1294","III","MA214","Complex Variables and Transforms-1389","Dr. Tehreem",""],["2026-11-06","0900-1100","BEEV-F-26-A-1482","I","EE101","Electric Circuit Analysis-3013","Mr. Muhammad Faizan Munir","0321-5668575"],["2026-11-06","1200-1400","BEEE-F-22-A-782","IX","EE383","Electrical Measurements and Instrumentation-2508","Mr. Hafiz Muhammad Talha","03454031973"],["2026-11-06","1200-1400","BEEP-F-25-A-1292","III","ME456","Project Management-288","Ms. Aqeela Anwar","03345527553"],["2026-11-06","1200-1400","BEEP-F-25-B-1293","III","ME456","Project Management- 1956","Ms. Aqeela Anwar","03345527553"],["2026-11-06","1200-1400","BEEP-F-26-A-1479","I","EE101","Electric Circuit Analysis-2822","Mr. Sami Ullah","0333-5370670"],["2026-11-06","1200-1400","BEEP-F-26-B-1480","I","EE101","Electric Circuit Analysis-2833","Ms. Ambreen Javed",""],["2026-11-06","1200-1400","BEET-F-23-A-906","VII","EE461","Wireless and Mobile Communication-784","Dr. Muhammad Imran Farid","0332-7788566"],["2026-11-06","1200-1400","BEEV-F-25-A-1295","III","HU115","Pakistan Studies-1525","Mr. Raham Maula","03495151800"],["2026-11-07","0900-1100","BEEE-F-22-A-782","IX","PH102","Applied Physics-2434","Ms. Romana Ghazal","03105507127"],["2026-11-07","0900-1100","BEEE-F-24-A-1039","V","HU411","Civics and Community Engagement-1828","Dr. Asim Muneeb Khan","03345100513"],["2026-11-07","0900-1100","BEEE-F-24-B-1040","V","HU411","Civics and Community Engagement-1037","Ms. Javeria Khan","03343195434"],["2026-11-07","0900-1100","BEEE-F-26-A-1477","I","PH111","Applied Physics-3377","Dr. Rubina Nasir","03009892066"],["2026-11-07","0900-1100","BEEE-F-26-B-1478","I","PH111","Applied Physics-2929","Dr. Rubina Nasir","03009892066"],["2026-11-07","0900-1100","BEEP-F-23-A-905","VII","EE444","Power Transmission Systems-708","Mr. Muhammad Faizan Munir","0321-5668575"],["2026-11-07","0900-1100","BEEP-F-24-A-1041","V","HU411","Civics and Community Engagement-124","Ms. Javeria Khan","03343195434"],["2026-11-07","0900-1100","BEEP-F-26-A-1479","I","PH111","Applied Physics-2827","Ms. Romana Ghazal","03105507127"],["2026-11-07","0900-1100","BEEP-F-26-B-1480","I","PH111","Applied Physics-2838","Ms. Romana Ghazal","03105507127"],["2026-11-07","0900-1100","BEET-F-23-A-906","VII","EM437","Engineering Procurement & Contract Management-789","Air Cdre (R). Ahmed Arsalan","03004111135"],["2026-11-07","0900-1100","BEET-F-24-A-1043","V","HU411","Civics and Community Engagement-466","Ms. Hadiqa Sohail","03329001932"],["2026-11-07","0900-1100","BEET-F-24-B-1044","V","HU411","Civics and Community Engagement-400","Dr. Asim Muneeb Khan","03345100513"],["2026-11-07","0900-1100","BEET-F-26-A-1481","I","PH111","Applied Physics-3138","Dr. Rubina Nasir","03009892066"],["2026-11-07","0900-1100","BEEV-F-26-A-1482","I","PH111","Applied Physics-3018","Ms. Romana Ghazal","03105507127"],["2026-11-07","1200-1400","BEEE-F-25-A-1290","III","EE286","Electronic Devices and Circuits-1218","Dr. Qumrish Arooj",""],["2026-11-07","1200-1400","BEEE-F-25-B-1291","III","EE286","Electronic Devices and Circuits-1500","Ms. Madiha Uzma","0333-5038583"],["2026-11-07","1200-1400","BEEP-F-25-A-1292","III","EE286","Electronic Devices and Circuits-293","Mr. Mashood Ahmad","0333-5210386"],["2026-11-07","1200-1400","BEEP-F-25-B-1293","III","EE286","Electronic Devices and Circuits-1961","Mr. Mashood Ahmad","0333-5210386"],["2026-11-07","1200-1400","BEET-F-25-A-1294","III","EE286","Electronic Devices and Circuits-1394","Ms. Madiha Uzma","0333-5038583"],["2026-11-07","1200-1400","BEEV-F-25-A-1295","III","EE286","Electronic Devices and Circuits- 1530","Ms. Madiha Uzma","0333-5038583"]]; /* [date, time, class, semester, code, subject, teacher, cell] from "BEE classes" Excel sheet */
 const beeEnd=(d,t)=>{const x=pd(d),m=String(t).match(/(\d{2}):?(\d{2})\s*-\s*(\d{2}):?(\d{2})/);if(!x||!m)return null;x.setHours(+m[3],+m[4],0,0);return x};
 const beeNorm=l=>(Array.isArray(l)?l:Object.values(l||{})).map(r=>Array.isArray(r)?r:Object.values(r||{})).filter(r=>r&&r.length>=7);
-let BEEL=(()=>{const o=ld('beeList');return Array.isArray(o.l)?beeNorm(o.l):BEE})();
+let BEEL=(()=>{const o=ld('beeList');return Array.isArray(o.l)?beeNorm(o.l):(IS_EE?BEE:[])})();
 const beeSave=()=>{const o={l:BEEL,t:Date.now()};sv('beeList',o);cloud('beeList',o)};
 const beeGroup=()=>{const now=new Date(),by=new Map();
   BEEL.forEach(([date,time,cls,sem,code,sub,tea,cn])=>{const nm=String(tea||'').trim();if(!nm)return;const k=nm.toLowerCase(),e=beeEnd(date,time),w=waNum(cn);
@@ -980,7 +1000,7 @@ function beeEdit(key){
 $('bScr').onclick=scriptsNotice;
 
 /* ===== DEC members & contacts ===== */
-const DECDEF=[{name:'Dr. Sher Ali',role:'DEC Head',phone:''},{name:'Sharoze Sohail',role:'Member',phone:''},{name:'Mr. Mukhtar Ahmad',role:'Member',phone:''},{name:'Coordinator Office',role:'',phone:''}];
+const DECDEF=!IS_EE?[{name:'DEC Coordinator',role:'DEC Head',phone:''}]:[{name:'Dr. Sher Ali',role:'DEC Head',phone:''},{name:'Sharoze Sohail',role:'Member',phone:''},{name:'Mr. Mukhtar Ahmad',role:'Member',phone:''},{name:'Coordinator Office',role:'',phone:''}];
 let decList=(()=>{const o=ld('decc');return Array.isArray(o.l)&&o.l.length?o.l:DECDEF})(),decEditing=false;
 const decNum=p=>{let d=ph(p);if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='92'+d.slice(1);return d};
 function decView(){decEditing=false;
@@ -1032,7 +1052,7 @@ const TKDEF=[
 {tag:'31 Oct \u2013 8 Nov',text:'Midterm Exam Fall-2026',until:'2026-11-08'},
 {tag:'17 Nov',text:'Last date to post internal results',until:'2026-11-17'},
 {tag:'18 Nov',text:'ECE: deposit marked answer scripts to Exams Dept',until:'2026-11-18'}];
-let tki=(()=>{const o=ld('tickItems');return Array.isArray(o.l)?o.l:TKDEF})();
+let tki=(()=>{const o=ld('tickItems');return Array.isArray(o.l)?o.l:(IS_EE?TKDEF:[])})();
 function renderTick(){const bx=$('tick'),tk=$('tk');
   const td=new Date().toLocaleDateString('en-CA'),ds=tki.filter(x=>x&&String(x.text||'').trim()&&(!x.until||x.until>=td));
   const showAnn=ann.on&&String(ann.title||'').trim();
@@ -1079,7 +1099,7 @@ const sameH=(a,b)=>{a=String(a);b=String(b);if(a.length!==b.length)return false;
 const okRec=v=>v&&v.h&&v.s&&v.i;
 async function getAuth(){
   if(fbDb){try{const x=await Promise.race([fbDb.ref(FBROOT+'adminAuth').once('value'),new Promise((_,r)=>setTimeout(r,7000))]);
-    const v=x.val();if(okRec(v)){sv('adminAuth',v);return v}try{localStorage.removeItem('adminAuth')}catch(e){}return null}catch(e){}}
+    const v=x.val();if(okRec(v)){sv('adminAuth',v);return v}try{localStorage.removeItem(DK+'adminAuth')}catch(e){}return null}catch(e){}}
   const l=ld('adminAuth');return okRec(l)?l:null}
 async function checkPw(rec,pw){try{return sameH(await kdf(pw,rec.s,rec.i),rec.h)}catch(e){return false}}
 let authFails=0,authLockUntil=0;
@@ -1249,10 +1269,10 @@ $('sbrFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$
 $('bSbrEd').onclick=sbrEdit;
 $('sbrClear').onclick=()=>uiConfirm('Clear the standby roster?',()=>{sbrSave([]);$('sbrMsg').textContent='Standby roster cleared.'},'Clear');
 function sbSave(list){pool=list;sv('sbpool',pool);cloud('standbyPool',pool.length?pool:null)}
-$('admSave').onclick=()=>{const n=ph($('admPh').value);if(n.length<10){$('admMsg').textContent='Enter number with country code, e.g. 923001234567';return}adminPh=n;try{localStorage.setItem('adminPh',n)}catch(e){}cloud('adminPhone',n);$('admMsg').textContent='Saved.'};
+$('admSave').onclick=()=>{const n=ph($('admPh').value);if(n.length<10){$('admMsg').textContent='Enter number with country code, e.g. 923001234567';return}adminPh=n;try{localStorage.setItem(DK+'adminPh',n)}catch(e){}cloud('adminPhone',n);$('admMsg').textContent='Saved.'};
 $('lock').onclick=()=>{isAdmin=false;['cpOld','cpNew','cpNew2'].forEach(i=>{if($(i))$(i).value=''});if($('cpMsg'))$('cpMsg').textContent='';updPend();render();$('adminPanel').hidden=true;$('adminBtn').hidden=false;$('msg').textContent=''};
 const FBCFG={apiKey:"AIzaSyAW6Z6c1N5QVpB7iCWXhyjxHQImeCYRgxs",authDomain:"auecepco.firebaseapp.com",databaseURL:"https://auecepco-default-rtdb.firebaseio.com",projectId:"auecepco",storageBucket:"auecepco.firebasestorage.app",messagingSenderId:"314187695897",appId:"1:314187695897:web:2718ba7cbe8bdf10bea788"};
-const FBROOT='duty_lookup/';let fbDb=null,fbOK=false;
+const FBROOT=DEPT.root;let fbDb=null,fbOK=false;
 function cloud(path,val){if(!fbDb)return;fbDb.ref(FBROOT+path).set(val).catch(e=>uiAlert('Cloud save failed: '+e.message))}
 try{if(window.firebase){
   firebase.initializeApp(FBCFG);fbDb=firebase.database();
@@ -1264,7 +1284,7 @@ try{if(window.firebase){
   fbDb.ref(FBROOT+'scMsg').on('value',x=>{const v=x.val();if(v&&typeof v.t==='string'&&v.t.trim()){scText=v.t;sv('scMsg',v);const t=$('scMsg');if(t&&document.activeElement!==t)t.value=scText}},e=>console.warn(e));
   fbDb.ref(FBROOT+'beeList').on('value',x=>{const v=x.val();if(v&&typeof v==='object'&&v.l){BEEL=beeNorm(v.l);sv('beeList',{l:BEEL,t:v.t||0})}},e=>console.warn(e));
   fbDb.ref(FBROOT+'decContacts').on('value',x=>{const v=x.val();if(v&&v.l){const l=(Array.isArray(v.l)?v.l:Object.values(v.l)).filter(Boolean);if(l.length){decList=l;sv('decc',{l:decList});if(!decEditing&&$('ov').classList.contains('on')&&$('md').innerHTML.includes('DEC Members'))decView()}}},e=>console.warn(e));
-  fbDb.ref(FBROOT+'adminPhone').on('value',x=>{const v=x.val();if(v){adminPh=String(v);try{localStorage.setItem('adminPh',adminPh)}catch(e){};if($('admPh'))$('admPh').value=adminPh}},e=>console.warn(e));
+  fbDb.ref(FBROOT+'adminPhone').on('value',x=>{const v=x.val();if(v){adminPh=String(v);try{localStorage.setItem(DK+'adminPh',adminPh)}catch(e){};if($('admPh'))$('admPh').value=adminPh}},e=>console.warn(e));
   fbDb.ref(FBROOT+'standbyPool').on('value',x=>{const v=x.val();pool=v?(Array.isArray(v)?v:Object.values(v)).filter(Boolean):[];sv('sbpool',pool)},e=>console.warn(e));
   fbDb.ref(FBROOT+'standbyRoster').on('value',x=>{const v=x.val();sbr=v?(Array.isArray(v)?v:Object.values(v)).filter(Boolean):[];sv('sbr',sbr);fillFilters();render()},e=>console.warn(e));
   fbDb.ref(FBROOT+'standby').on('value',x=>{const v=x.val()||{};standbys=Object.values(v).sort((a,b)=>b.id-a.id);updPend();
@@ -1283,6 +1303,26 @@ $('bInst').onclick=async()=>{
     ?'<p>On iPhone/iPad (Safari): tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p>'
     :'<p>Open your browser menu (⋮) and tap <b>Install app</b> or <b>Add to Home screen</b>.</p><p style="color:var(--mu);font-size:.9rem">On desktop Chrome/Edge, use the install icon at the right end of the address bar.</p>'))};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+/* welcome screen: shown whenever the portal is opened without a department chosen */
+(()=>{
+  const w=$('welcome');let chosen=false;try{chosen=!!DEPTS[(new URLSearchParams(location.search).get('dept')||'').toLowerCase()]}catch(e){}
+  $('bHome').onclick=()=>{location.href=location.pathname};
+  if(chosen)return;
+  w.hidden=false;document.body.style.overflow='hidden';
+  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dept',b.dataset.w)}catch(e){}location.href=location.pathname+'?dept='+b.dataset.w});
+  const f=w.querySelector('[data-w="'+DEPT.id+'"]');if(f)f.focus();
+})();
+/* department labels + switcher */
+(()=>{
+  document.title=DEPT.short+' Exam Invigilation Duty Roster';
+  $('deptSub').textContent='Department of '+DEPT.full+' · Examination duty allocation, standby arrangements and duty swap coordination · Managed by the DEC';
+  $('deptLogo').alt=DEPT.short+' Exams';
+  if(!IS_EE){$('deptH1').textContent=DEPT.short+' Invigilation Duty Roster';$('decSub').textContent='For any query – contact the DEC'}
+  $('admDept').textContent=DEPT.short+' department';
+  document.querySelectorAll('#dsw [data-dept]').forEach(b=>{
+    const on=b.dataset.dept===DEPT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{if(on)return;try{localStorage.setItem('dept',b.dataset.dept)}catch(e){}location.href=location.pathname+'?dept='+b.dataset.dept}});
+})();
 fillFilters();render();
 </script>
 
