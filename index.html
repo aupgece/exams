@@ -345,6 +345,8 @@ input,select,textarea{font-size:16px}
     <div class="btns" style="margin-top:8px"><button class="b2" id="load">Load data</button><button class="x" id="sample">Load sample</button><button class="x" id="clear">Clear all</button><button class="x" id="restoreRos">♻️ Restore last roster</button></div>
     <p id="msg"></p>
     <div class="btns" style="margin-top:4px"><button class="b2" id="bRosAdm">✏️ Edit roster</button><button class="b2" id="bThemeAdm">🎨 Theme &amp; layout</button><button class="b2" id="bScr">📲 Send script notice</button><button class="b2" id="bSbAdm">🆘 DEC requests</button><button class="b2" id="bSbrEd">🛡️ Edit standby roster</button></div>
+    <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:6px"><b>Exam term</b> <small>(shown on duty cards, standby duties, swaps, print and export for everyone)</small>
+    <div class="btns" style="margin-top:6px"><select id="termSel" aria-label="Exam term" style="flex:1;min-width:160px;min-height:42px;padding:0 8px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)"><option value="mid">Midterm Exam</option><option value="final">Final / End-Semester Exam</option></select><button class="b2" id="termSave">Save for everyone</button></div><p id="termMsg"></p></div>
     <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:6px"><b>Standby roster (by date &amp; slot)</b> <small>(upload the Standby Roster Excel; shown on duty cards and under "Standby Roster"; replaces the previous standby roster)</small>
     <input type="file" id="sbrFile" accept=".xlsx,.xls,.csv" style="margin-top:6px"><div class="btns" style="margin-top:6px"><button class="x" id="sbrClear">Clear standby roster</button></div><p id="sbrMsg"></p></div>
         <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:6px"><b>Admin WhatsApp number</b> <small>(swap approval requests go here)</small>
@@ -392,6 +394,14 @@ const sv=(k,v)=>{try{localStorage.setItem(DK+k,JSON.stringify(v))}catch(e){}};
 const nr=a=>(a.forEach(r=>{if(r&&r.role)r.role=String(r.role).replace(/^(invigilator)\s*\d+$/i,'$1')}),a);
 let data=nr(ld('duty2')),swaps=ld('swaps2'),isAdmin=false;
 let standbys=[];
+/* Exam term: set by admin; relabels the generic term name wherever it is stored */
+const TERMS={mid:'Mid-term Exam',final:'Final Exam'};
+let examTerm=TERMS[ld('examTerm')]?ld('examTerm'):'mid';
+const TERMRE=/^\s*(mid[- ]?term|final([- ]?term)?|end[- ]?(term|semester)( semester)?) exam(ination)?\s*$/i;
+const termTxt=t=>TERMRE.test(t)?TERMS[examTerm]:t;
+const termFix=o=>{if(o&&o.exam)o.exam=termTxt(o.exam)};
+function applyTerm(){data.forEach(termFix);standbys.forEach(termFix);
+  swaps.forEach(s=>{termFix(s);termFix(s.give);termFix(s.giveBack);Object.values(s.replies||{}).forEach(v=>{if(!v)return;termFix(v.give);if(v.offer)v.offer=v.offer.split(' · ').map(termTxt).join(' · ')})})}
 let pool=ld('sbpool');
 let sbr=ld('sbr');
 const extras=()=>{const have=new Set(staff().map(x=>String(x.name).trim().toLowerCase()));return pool.filter(x=>x&&x.name&&!have.has(String(x.name).trim().toLowerCase())).map(x=>({id:'X:'+x.name,name:x.name,phone:x.phone||''}))};
@@ -416,6 +426,7 @@ const overlapRow=(r,x)=>nD(r.date)===nD(x.date)&&nT(r.start)<nT(x.end||'23:59')&
 const findRow=(base,x)=>base.find(r=>!r._from&&ownRow(r,x)&&sameSlot(r,x))||base.find(r=>ownRow(r,x)&&sameSlot(r,x))||base.find(r=>!r._from&&ownRow(r,x)&&overlapRow(r,x));
 // Effective roster = base roster with every approved + taken swap applied; open/pending swaps are flagged
 function rebuild(){
+  applyTerm();
   const base=data.map((r,i)=>Object.assign({},r,{_i:i})),st=new Map(data.map(r=>[key(r),r]));HAND=[];SW=[];
   swaps.filter(x=>takerOf(x)).sort((a,b)=>takerOf(a).at-takerOf(b).at).forEach(x=>{
     const tk=takerOf(x);let row=findRow(base,x);const tp=(tk.k&&st.get(tk.k))||[...st.values()].find(v=>v.name===tk.name);
@@ -801,7 +812,7 @@ function xlsxToCsv(buf){
     const room=String(r[1]).trim(),blk=String(r[2]).trim(),venue=blk?`${room} (${blk})`:room;
     [[r[4],'Invigilator',r[7]],[r[5],'Invigilator',r[8]]].forEach(([n,role,c])=>{
       n=String(n).trim();if(!person(n))return;
-      out.push([n,n,cp(c)||ph[n]||'',date,st,en,'Mid-term Exam',venue,role].map(x=>String(x).replace(/,/g,' ')).join(','))})});
+      out.push([n,n,cp(c)||ph[n]||'',date,st,en,TERMS[examTerm],venue,role].map(x=>String(x).replace(/,/g,' ')).join(','))})});
   return out.join('\n')}
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   if(/\.xlsx?$/i.test(f.name)){r.onload=()=>{try{$('csv').value=xlsxToCsv(new Uint8Array(r.result));$('load').click()}catch(err){$('msg').textContent='Could not read Excel file.'}};r.readAsArrayBuffer(f)}
@@ -1164,7 +1175,7 @@ const sbrNames=x=>(Array.isArray(x.names)?x.names:Object.values(x.names||{})).fi
 const nn=n=>String(n||'').toLowerCase().replace(/^\s*(mr|mrs|ms|dr|dm|di)\.?\s+/,'').replace(/\s+/g,' ').trim();
 function SBROWS(){const st=new Map();staff().forEach(p=>st.set(nn(p.name),p));const out=[];
   sbr.forEach(x=>{if(!x)return;sbrNames(x).forEach((n,i)=>{const p=st.get(nn(n));
-    out.push({id:p?p.id||p.name:'SB:'+nn(n),name:p?p.name:n,phone:p?p.phone||'':'',date:x.date,start:x.start,end:x.end,exam:'Mid-term Exam',venue:'',role:'Standby',_sb:true})})});
+    out.push({id:p?p.id||p.name:'SB:'+nn(n),name:p?p.name:n,phone:p?p.phone||'':'',date:x.date,start:x.start,end:x.end,exam:TERMS[examTerm],venue:'',role:'Standby',_sb:true})})});
   return out}
 function sbLine(r){if(r._sb)return '';const m=sbrAt(r).filter(x=>sbrNames(x).length);if(!m.length)return '';
   return `<div class="vn" style="margin-top:2px">🛡️ <b>Standby:</b> ${m.map(x=>esc(sbrNames(x).join(', '))).join(' | ')}</div>`}
@@ -1269,6 +1280,9 @@ $('sbrFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$
 $('bSbrEd').onclick=sbrEdit;
 $('sbrClear').onclick=()=>uiConfirm('Clear the standby roster?',()=>{sbrSave([]);$('sbrMsg').textContent='Standby roster cleared.'},'Clear');
 function sbSave(list){pool=list;sv('sbpool',pool);cloud('standbyPool',pool.length?pool:null)}
+$('termSel').value=examTerm;
+function setTerm(v){examTerm=v;sv('examTerm',v);$('termSel').value=v;fillFilters();render()}
+$('termSave').onclick=()=>{if(!isAdmin)return;const v=$('termSel').value;setTerm(v);cloud('examTerm',v);$('termMsg').textContent='Saved: '+TERMS[v]+'.'};
 $('admSave').onclick=()=>{const n=ph($('admPh').value);if(n.length<10){$('admMsg').textContent='Enter number with country code, e.g. 923001234567';return}adminPh=n;try{localStorage.setItem(DK+'adminPh',n)}catch(e){}cloud('adminPhone',n);$('admMsg').textContent='Saved.'};
 $('lock').onclick=()=>{isAdmin=false;['cpOld','cpNew','cpNew2'].forEach(i=>{if($(i))$(i).value=''});if($('cpMsg'))$('cpMsg').textContent='';updPend();render();$('adminPanel').hidden=true;$('adminBtn').hidden=false;$('msg').textContent=''};
 const FBCFG={apiKey:"AIzaSyAW6Z6c1N5QVpB7iCWXhyjxHQImeCYRgxs",authDomain:"auecepco.firebaseapp.com",databaseURL:"https://auecepco-default-rtdb.firebaseio.com",projectId:"auecepco",storageBucket:"auecepco.firebasestorage.app",messagingSenderId:"314187695897",appId:"1:314187695897:web:2718ba7cbe8bdf10bea788"};
@@ -1284,6 +1298,7 @@ try{if(window.firebase){
   fbDb.ref(FBROOT+'scMsg').on('value',x=>{const v=x.val();if(v&&typeof v.t==='string'&&v.t.trim()){scText=v.t;sv('scMsg',v);const t=$('scMsg');if(t&&document.activeElement!==t)t.value=scText}},e=>console.warn(e));
   fbDb.ref(FBROOT+'beeList').on('value',x=>{const v=x.val();if(v&&typeof v==='object'&&v.l){BEEL=beeNorm(v.l);sv('beeList',{l:BEEL,t:v.t||0})}},e=>console.warn(e));
   fbDb.ref(FBROOT+'decContacts').on('value',x=>{const v=x.val();if(v&&v.l){const l=(Array.isArray(v.l)?v.l:Object.values(v.l)).filter(Boolean);if(l.length){decList=l;sv('decc',{l:decList});if(!decEditing&&$('ov').classList.contains('on')&&$('md').innerHTML.includes('DEC Members'))decView()}}},e=>console.warn(e));
+  fbDb.ref(FBROOT+'examTerm').on('value',x=>{const v=x.val();if(TERMS[v]&&v!==examTerm)setTerm(v)},e=>console.warn(e));
   fbDb.ref(FBROOT+'adminPhone').on('value',x=>{const v=x.val();if(v){adminPh=String(v);try{localStorage.setItem(DK+'adminPh',adminPh)}catch(e){};if($('admPh'))$('admPh').value=adminPh}},e=>console.warn(e));
   fbDb.ref(FBROOT+'standbyPool').on('value',x=>{const v=x.val();pool=v?(Array.isArray(v)?v:Object.values(v)).filter(Boolean):[];sv('sbpool',pool)},e=>console.warn(e));
   fbDb.ref(FBROOT+'standbyRoster').on('value',x=>{const v=x.val();sbr=v?(Array.isArray(v)?v:Object.values(v)).filter(Boolean):[];sv('sbr',sbr);fillFilters();render()},e=>console.warn(e));
