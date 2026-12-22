@@ -956,6 +956,38 @@ let beeQ='';
 function beeDelete(k){const f=beeGroup().find(x=>x.k===k);if(!f)return;
   if(!confirm('Delete '+f.name+' and all '+f.d.length+' subject/slot(s)? This cannot be undone.'))return;
   BEEL=BEEL.filter(r=>String(r[6]||'').trim().toLowerCase()!==k);beeSave();scriptsNotice()}
+/* Upload a new datesheet list (Excel/CSV) for the script notice */
+function beeParse(buf){
+  const wb=XLSX.read(buf,{type:'array',raw:true,codepage:65001}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
+  const norm=v=>String(v).toLowerCase().replace(/[^a-z]/g,'');
+  const COLS=[['date'],['time','timeslot','slot'],['class'],['semester','sem'],['coursecode','code'],['subject','course','coursetitle'],['fm','teacher','facultymember','faculty','fmname'],['cellno','cell','mobile','phone','contact']];
+  const h=rows.findIndex(r=>r.some(v=>COLS[0].includes(norm(v)))&&r.some(v=>COLS[6].includes(norm(v))));
+  if(h<0)throw new Error('Header row not found. Use: Date, Time, Class, Semester, Course code, Subject, FM, Cell no.');
+  const head=rows[h].map(norm),ix=COLS.map(a=>head.findIndex(v=>a.includes(v)));
+  if([0,1,5,6].some(i=>ix[i]<0))throw new Error('Date, Time, Subject and FM columns are required.');
+  const z=n=>String(n).padStart(2,'0'),M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const iso=v=>{let y,m,d,x;
+    if(typeof v==='number'){const c=XLSX.SSF.parse_date_code(v);if(!c)return '';y=c.y;m=c.m;d=c.d}
+    else{const t=String(v).trim().replace(/^[a-z]{3,9},?\s+/i,'');
+      if(x=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){y=+x[1];m=+x[2];d=+x[3]}
+      else if(x=t.match(/^(\d{1,2})[-\/. ]([a-z]{3})[a-z]*[-\/. ,]+(\d{2,4})$/i)){d=+x[1];m=M.indexOf(x[2].toLowerCase())+1;y=+x[3]}
+      else if(x=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/)){d=+x[1];m=+x[2];y=+x[3]}
+      else return ''}
+    if(y<100)y+=2000;const q=new Date(y,m-1,d);return m&&q.getMonth()===m-1&&q.getDate()===d?`${y}-${z(m)}-${z(d)}`:''};
+  const slotTxt=v=>{const x=String(v).match(/^\s*(\d{1,2})[:.]?(\d{2})\s*(?:-|–|—|to)\s*(\d{1,2})[:.]?(\d{2})\s*$/i);return x?z(+x[1])+x[2]+'-'+z(+x[3])+x[4]:''};
+  const out=[],bad=[];
+  rows.slice(h+1).forEach((r,n)=>{if(!r.some(v=>String(v).trim()))return;
+    const g=i=>ix[i]<0?'':r[ix[i]],t=i=>String(g(i)).trim(),date=iso(g(0)),time=slotTxt(g(1));
+    if(!date||!time||!t(5)||!t(6)){bad.push(h+n+2);return}
+    out.push([date,time,t(2),t(3),t(4),t(5),t(6),t(7)])});
+  if(bad.length)throw new Error('Check date, time, subject and FM in row(s) '+bad.slice(0,8).join(', ')+(bad.length>8?'…':'')+'. Nothing was changed.');
+  if(!out.length)throw new Error('No entries found in the file.');
+  return out}
+function beeUpload(file){
+  const err=e=>{const o=$('scOut');if(o){o.style.color='var(--dg)';o.textContent=e.message||'Could not read the file.'}};
+  const r=new FileReader();r.onload=()=>{try{const l=beeParse(new Uint8Array(r.result));
+    uiConfirm('Replace the current list with '+l.length+' entries from this file, for everyone?',()=>{BEEL=l;beeQ='';beeSave();scriptsNotice()},'Replace')}catch(e){err(e)}};
+  r.readAsArrayBuffer(file)}
 function scriptsNotice(){
   if(!isAdmin)return;
   const fms=beeGroup(),waLink=n=>'https://wa.me/'+n+'?text='+encodeURIComponent(scText);
@@ -964,7 +996,7 @@ function scriptsNotice(){
 ${f.d.map(x=>`<div style="font-size:.85rem;margin-top:3px">${x.done?'\u2705':'\u23f3'} ${esc(fmt(x.date))} &middot; ${esc(x.time)} &middot; ${esc(x.sub)} <span style="color:var(--mu)">(${esc(x.cls)})</span></div>`).join('')}
 <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${f.done&&f.n?`<a class="b wa scW" data-n="${f.n}" target="_blank" rel="noopener" style="flex:1;text-align:center" href="${waLink(f.n)}">Send WhatsApp</a>`:`<span style="flex:1;font-size:.8rem;color:var(--mu);align-self:center">${f.done?'Cannot send: no cell number':'Exam not done yet'}</span>`}<button class="x scE" type="button" data-k="${esc(f.k)}">Edit</button><button class="x scD" type="button" data-k="${esc(f.k)}" style="color:var(--dg)">Delete</button></div></div>`;
   open(`<h2>📲 Send script notice</h2><p style="margin:0 0 8px"><b>${fms.length}</b> FMs &middot; <b>${rec.length}</b> with finished slots and a cell number</p>
-<div class="btns" style="margin-bottom:8px"><button class="x" id="scAddFm" type="button">+ Add FM</button><button class="x" id="scPrA" type="button">🖨 Print all</button><button class="x" id="scPrD" type="button">🖨 Print finished</button></div>
+<div class="btns" style="margin-bottom:8px"><button class="x" id="scAddFm" type="button">+ Add FM</button><button class="x" id="scPrA" type="button">🖨 Print all</button><button class="x" id="scPrD" type="button">🖨 Print finished</button><button class="x" id="scUp" type="button">⬆ Upload new list</button><input type="file" id="scFile" accept=".xlsx,.xls,.csv" hidden></div>
 <input id="scQ" type="search" autocomplete="off" placeholder="Search FM, subject, class or cell no." aria-label="Search FMs" style="width:100%;box-sizing:border-box;margin:0 0 8px;min-height:42px"><div style="max-height:44vh;overflow:auto">${fms.map(card).join('')}<p id="scNo" hidden style="color:var(--mu);text-align:center;margin:10px 0">No matching FM.</p></div>
 ${nonum.length?`<p style="font-size:.85rem;color:var(--dg);margin:8px 0 0">No cell number for: ${esc(nonum.join(', '))}</p>`:''}
 <label style="display:block;margin:10px 0;font-size:.85rem;color:var(--mu)">Message (editable)<textarea id="scMsg" rows="3" style="width:100%;box-sizing:border-box;margin:4px 0 0">${esc(scText)}</textarea><span style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span id="scSaved" style="color:var(--ti)"></span></span></label>
@@ -986,6 +1018,8 @@ ${nonum.length?`<p style="font-size:.85rem;color:var(--dg);margin:8px 0 0">No ce
   const pr=d=>{if(!beePrint(d)){const o=$('scOut');o.style.color='var(--dg)';o.textContent='Nothing to print yet.'}};
   $('scPrA').onclick=()=>pr(false);$('scPrD').onclick=()=>pr(true);
   $('scAddFm').onclick=()=>beeEdit(null);
+  $('scUp').onclick=()=>$('scFile').click();
+  $('scFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)beeUpload(f)};
   $('md').querySelectorAll('.scE').forEach(b=>b.onclick=()=>beeEdit(b.dataset.k));
   $('md').querySelectorAll('.scD').forEach(b=>b.onclick=()=>beeDelete(b.dataset.k));
   const flt=()=>{const q=$('scQ').value.trim().toLowerCase();beeQ=$('scQ').value;let n=0;$('md').querySelectorAll('.scC').forEach(c=>{const ok=!q||c.dataset.s.includes(q);c.style.display=ok?'':'none';if(ok)n++});$('scNo').hidden=!!n};
