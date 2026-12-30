@@ -1362,7 +1362,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
   $('bHome').onclick=()=>{location.href=location.pathname};
   if(chosen)return;
   w.hidden=false;document.body.style.overflow='hidden';
-  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dept',b.dataset.w)}catch(e){}location.href=location.pathname+'?dept='+b.dataset.w});
+  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dept',b.dataset.w);if(b.dataset.w==='ee')sessionStorage.setItem('showSwaps','1')}catch(e){}location.href=location.pathname+'?dept='+b.dataset.w});
   const f=w.querySelector('[data-w="'+DEPT.id+'"]');if(f)f.focus();
 })();
 /* department labels + switcher */
@@ -1374,9 +1374,11 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
   $('admDept').textContent=DEPT.short+' department';
   document.querySelectorAll('#dsw [data-dept]').forEach(b=>{
     const on=b.dataset.dept===DEPT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-    b.onclick=()=>{if(on)return;try{localStorage.setItem('dept',b.dataset.dept)}catch(e){}location.href=location.pathname+'?dept='+b.dataset.dept}});
+    b.onclick=()=>{if(on){if(b.dataset.dept==='ee')board();return}try{localStorage.setItem('dept',b.dataset.dept);if(b.dataset.dept==='ee')sessionStorage.setItem('showSwaps','1')}catch(e){}location.href=location.pathname+'?dept='+b.dataset.dept}});
 })();
 fillFilters();render();
+/* show Posted Swaps once, right after the EE department is clicked */
+try{if(IS_EE&&sessionStorage.getItem('showSwaps')){sessionStorage.removeItem('showSwaps');board()}}catch(e){}
 </script>
 
 
