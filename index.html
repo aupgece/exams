@@ -298,6 +298,7 @@ input,select,textarea{font-size:16px}
 #bBoard{position:relative}#bBoard[data-n]::after{content:attr(data-n);position:absolute;top:4px;right:6px;background:var(--dg);color:#fff;border-radius:999px;min-width:20px;padding:0 5px;font-size:.75rem;line-height:20px}
 .swi{border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}.swi summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}.swi summary small{display:block;color:var(--mu)}.swi .sc{margin:0 6px 6px}
 @media print{#swapBar{display:none!important}}</style>
+<style>#dsw[hidden],#welcome [data-w][hidden],#cseRow[hidden]{display:none!important}</style>
 </head>
 <body>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wcT" hidden><div class="wc">
@@ -346,6 +347,7 @@ input,select,textarea{font-size:16px}
   <div id="list"></div>
   <div class="fl"><button class="link" id="bTheme" hidden style="display:none">Theme: Auto</button></div>
   <section id="adminPanel" hidden=""><div style="display:flex;justify-content:space-between;align-items:center"><b>Admin: upload duty data <span class="tag" id="admDept"></span></b><button class="link" id="lock">Lock</button></div>
+    <label id="cseRow" style="display:block;margin:10px 0"><input type="checkbox" id="cseHide"> Hide C&amp;SE department from everyone</label>
     <p>Upload a CSV or the Excel duty roster (.xlsx). CSV header: <code>id,name,phone,date,start,end,exam,venue,role</code> (phone like 923001234567)</p>
     <input type="file" id="file" accept=".csv,text/csv,.xlsx,.xls">
     <textarea id="csv" class="csv" style="width:100%;margin-top:8px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:8px" placeholder="…or paste CSV here"></textarea>
@@ -371,6 +373,7 @@ input,select,textarea{font-size:16px}
     <div style="border-top:1px solid var(--bd);padding-top:10px;margin-top:10px"><b>Change admin password</b> <small>(at least 8 characters; saved as a salted hash, never shown in the page)</small>
     <div style="display:grid;gap:6px;margin-top:6px;max-width:360px"><input id="cpOld" type="password" autocomplete="current-password" placeholder="Current password" style="min-height:42px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)"><input id="cpNew" type="password" autocomplete="new-password" placeholder="New password" style="min-height:42px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)"><input id="cpNew2" type="password" autocomplete="new-password" placeholder="Confirm new password" style="min-height:42px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx)"><button class="b2" id="cpSave">Change password</button></div><p id="cpMsg" style="margin:6px 0 0"></p></div>
   </section>
+  <p id="eeCredit" hidden style="text-align:center;margin:24px 0 8px;font-size:.85rem;color:var(--mu)">Conceived and designed by<br><b style="font-size:1rem">Muhammad Nauman Aman</b><br>Snr. Program Coordinator<br>Department of Electrical Engineering</p>
 </main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div class="ov" id="dlg"><div class="md" id="dlgB"></div></div>
@@ -702,11 +705,12 @@ const swOpen=x=>x.approved!==false&&!takerRaw(x)&&swLive(x);
 function swRemind(){const n=swaps.filter(swOpen).length,w=n+' swap'+(n>1?'s':'')+' available';
   $('swapBar').hidden=!n;$('swapBar').innerHTML=n?'<span>🔄 '+w+'</span><b>View</b>':'';
   if(n){$('bBoard').dataset.n=n;setTimeout(swPop,600)}else delete $('bBoard').dataset.n}
+let swSeen=[];
 function swPop(){
   if(isAdmin||!$('welcome').hidden||$('ov').classList.contains('on'))return;
-  const l=swaps.filter(swOpen);let seen=[];try{seen=JSON.parse(sessionStorage.getItem('swSeen')||'[]')}catch(e){}
+  const l=swaps.filter(swOpen);const seen=swSeen;
   if(!l.some(x=>!seen.includes(x.id)))return;
-  try{sessionStorage.setItem('swSeen',JSON.stringify(l.map(x=>x.id)))}catch(e){}
+  swSeen=l.map(x=>x.id);
   open(`<h2>🔔 ${l.length} duty swap${l.length>1?'s':''} available</h2>`+l.slice(0,3).map(x=>`<div class="row"><span><b>${esc([fmt(x.date),[x.start,x.end].filter(Boolean).join('–')].filter(Boolean).join(' · '))}</b><br><small>${esc(x.name)}</small></span></div>`).join('')+(l.length>3?`<p>+ ${l.length-3} more</p>`:'')+'<button class="b b2" id="swGo" style="width:100%;margin-top:8px">View and take a swap</button>');
   $('swGo').onclick=board;$('cl').textContent='Later';$('cl').style.width='100%'}
 function swItem(s,wasOpen){const tk=takerRaw(s),l=s.approved===false||takePend(s)?'Pending':tk?'Swapped':'Open';
@@ -1399,6 +1403,21 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
     b.onclick=()=>{if(on){if(b.dataset.dept==='ee')board();return}try{localStorage.setItem('dept',b.dataset.dept);if(b.dataset.dept==='ee')sessionStorage.setItem('showSwaps','1')}catch(e){}location.href=location.pathname+'?dept='+b.dataset.dept}});
 })();
 fillFilters();render();
+/* admin can hide the C&SE department for everyone */
+$('eeCredit').hidden=!IS_EE;$('cseRow').hidden=!IS_EE;
+function applyCse(h){
+  try{localStorage.setItem('hideCse',h?'1':'')}catch(e){}
+  $('cseHide').checked=h;$('dsw').hidden=h;
+  document.querySelector('#welcome [data-w="cse"]').hidden=h;
+  if(!h)return;
+  if(!IS_EE){try{localStorage.setItem('dept','ee')}catch(e){}location.replace(location.pathname+'?dept=ee');return}
+  if(!$('welcome').hidden){$('welcome').hidden=true;document.body.style.overflow='';updPend()}}
+try{applyCse(localStorage.getItem('hideCse')==='1')}catch(e){}
+const CSEPATH=DEPTS.ee.root+'hideCse';
+if(fbDb)fbDb.ref(CSEPATH).on('value',x=>applyCse(x.val()===true),e=>console.warn(e));
+$('cseHide').onchange=e=>{const h=e.target.checked;
+  if(!fbDb){e.target.checked=!h;uiAlert('No connection. Please try again when online.');return}
+  fbDb.ref(CSEPATH).set(h).catch(err=>uiAlert('Cloud save failed: '+err.message))};
 /* remind about available swaps without opening a popup */
 updPend();
 try{sessionStorage.removeItem('showSwaps')}catch(e){}
