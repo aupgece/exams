@@ -293,6 +293,11 @@ input,select,textarea{font-size:16px}
 <style>.credits{display:block;text-align:center;padding:22px 12px 8px;font-size:.8rem;color:var(--mu)}.credits b{color:var(--ti);font-weight:600}@media print{.credits{display:none}}
 .dsw{display:inline-flex;margin:12px 8px 0 0;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden;vertical-align:top}.dsw button{background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:0;min-height:32px;padding:4px 16px;font-size:.85rem;font-weight:700}.dsw button.on{background:var(--gold);color:#1d1a0e}.decb{vertical-align:top}@media print{.dsw,#welcome{display:none!important}}
 #welcome{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,var(--nv),var(--pb));color:#fff;display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}#welcome .wc{width:100%;max-width:460px;text-align:center}#welcome img{width:72px;height:72px;border-radius:18px;margin-bottom:14px}#welcome h1{font-size:1.9rem;line-height:1.15;margin:0 0 6px}#welcome .ws{margin:0 0 24px;color:var(--gold);font-size:1.25rem;font-weight:700}#welcome .wd{display:flex;flex-direction:column;gap:12px}#welcome .wd button{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:14px;padding:16px 18px;min-height:72px;font-size:1.05rem;font-weight:800;flex-direction:column;gap:2px}#welcome .wd button small{font-weight:400;font-size:.82rem;opacity:.85}#welcome .wd button{background:var(--gold);color:#1d1a0e;border-color:var(--gold)}#welcome .wd button:hover{filter:brightness(1.08)}</style>
+<style>#welcome .wcr{margin:28px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.25);font-size:.85rem;line-height:1.5;color:#e6f2ef}#welcome .wcr b{display:block;font-size:1.1rem;color:#fff;margin:2px 0}#welcome{align-items:safe center}</style>
+<style>#swapBar{display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;background:var(--gold);color:#1d1a0e;font-weight:800;padding:8px 14px}#swapBar[hidden]{display:none}#swapBar b{text-decoration:underline}
+#bBoard{position:relative}#bBoard[data-n]::after{content:attr(data-n);position:absolute;top:4px;right:6px;background:var(--dg);color:#fff;border-radius:999px;min-width:20px;padding:0 5px;font-size:.75rem;line-height:20px}
+.swi{border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}.swi summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}.swi summary small{display:block;color:var(--mu)}.swi .sc{margin:0 6px 6px}
+@media print{#swapBar{display:none!important}}</style>
 </head>
 <body>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wcT" hidden><div class="wc">
@@ -303,7 +308,9 @@ input,select,textarea{font-size:16px}
     <button type="button" data-w="ee">Electrical Engineering Department<small>EE &middot; Invigilation duties, swaps &amp; standby</small></button>
     <button type="button" data-w="cse">Computer &amp; Software Engineering Department<small>C&amp;SE &middot; Invigilation duties, swaps &amp; standby</small></button>
   </div>
+  <p class="wcr">Conceived and designed by<b>Muhammad Nauman Aman</b>Snr. Program Coordinator<br>Department of Electrical Engineering</p>
 </div></div>
+<button id="swapBar" type="button" hidden></button>
 <div id="pendBar" hidden><span id="pendTx"></span><b id="pendGo"></b></div>
 <header class="bar"><div class="tr"><button id="bInst">⬇ Install app</button><button id="adminBtn">🔒 Admin</button></div><div class="wrap">
     <div class="ttl"><img class="logo" src="icon-192.png?v=3" alt="Exams" id="deptLogo" width="48" height="48" onerror="this.hidden=true"><h1 id="deptH1">Invigilation Duty Roster</h1><span id="st" class="st"></span></div>
@@ -690,7 +697,21 @@ function exchangeForm(s,p){
     s.status='filled';s.takenBy=p.name;s.takenAt=Date.now();s.takenK=key(p);s.giveBack=gb;s.takeApproved=false;sv('swaps2',swaps);
     ['status','takenBy','takenAt','takenK','giveBack','takeApproved'].forEach(f=>cloud('swaps/'+s.id+'/'+f,s[f]));
     notifyTake(s,p,gb);rebuild();render();board();uiAlert('Your swap has been sent to DEC. It will take effect once DEC approves it.',null,'Sent to DEC')}}
-function updPend(){const n=swaps.filter(needsAdm).length,m=standbys.filter(x=>x.status!=='allocated').length;
+const swLive=x=>{const d=pd(x.date),t=new Date();t.setHours(0,0,0,0);return !d||d>=t};
+const swOpen=x=>x.approved!==false&&!takerRaw(x)&&swLive(x);
+function swRemind(){const n=swaps.filter(swOpen).length,w=n+' swap'+(n>1?'s':'')+' available';
+  $('swapBar').hidden=!n;$('swapBar').innerHTML=n?'<span>🔄 '+w+'</span><b>View</b>':'';
+  if(n){$('bBoard').dataset.n=n;setTimeout(swPop,600)}else delete $('bBoard').dataset.n}
+function swPop(){
+  if(isAdmin||!$('welcome').hidden||$('ov').classList.contains('on'))return;
+  const l=swaps.filter(swOpen);let seen=[];try{seen=JSON.parse(sessionStorage.getItem('swSeen')||'[]')}catch(e){}
+  if(!l.some(x=>!seen.includes(x.id)))return;
+  try{sessionStorage.setItem('swSeen',JSON.stringify(l.map(x=>x.id)))}catch(e){}
+  open(`<h2>🔔 ${l.length} duty swap${l.length>1?'s':''} available</h2>`+l.slice(0,3).map(x=>`<div class="row"><span><b>${esc([fmt(x.date),[x.start,x.end].filter(Boolean).join('–')].filter(Boolean).join(' · '))}</b><br><small>${esc(x.name)}</small></span></div>`).join('')+(l.length>3?`<p>+ ${l.length-3} more</p>`:'')+'<button class="b b2" id="swGo" style="width:100%;margin-top:8px">View and take a swap</button>');
+  $('swGo').onclick=board;$('cl').textContent='Later';$('cl').style.width='100%'}
+function swItem(s,wasOpen){const tk=takerRaw(s),l=s.approved===false||takePend(s)?'Pending':tk?'Swapped':'Open';
+  return `<details class="swi" data-id="${s.id}"${wasOpen.includes(String(s.id))?' open':''}><summary><span><b>${esc([fmt(s.date),[s.start,s.end].filter(Boolean).join('–')].filter(Boolean).join(' · '))}</b><small>${esc(s.name)}</small></span><span class="tag">${l}</span></summary>${swapRow(s)}</details>`}
+function updPend(){swRemind();const n=swaps.filter(needsAdm).length,m=standbys.filter(x=>x.status!=='allocated').length;
   $('pendBar').hidden=n+m<1;$('bBoard').classList.toggle('blink',isAdmin&&n>0);
   if(n+m&&isAdmin&&navigator.vibrate&&!updPend.v){updPend.v=1;try{navigator.vibrate([120,60,120])}catch(e){}}
   if(n+m){$('pendTx').textContent=[n?n+' swap request'+(n>1?'s':''):'',m?m+' standby request'+(m>1?'s':''):''].filter(Boolean).join(' · ')+' pending'+(n?' approval':'');$('pendGo').textContent=isAdmin?'Review ›':'Admin login ›'}}
@@ -704,8 +725,9 @@ function approvedView(){
       swaps=swaps.filter(z=>String(z.id)!==String(id));sv('swaps2',swaps);cloud('swaps/'+id,null);rebuild();render();approvedView()},'Remove')})}
 function board(){
   updPend();
-  const vis=swaps.slice().sort((a,b)=>needsAdm(b)-needsAdm(a));
-  open('<h2>📋 Posted Swaps</h2><div style="background:var(--soft);color:var(--ti);border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-weight:700;font-size:.92rem">Posted swaps appear here. Take a colleague’s duty and give one of your own in return, or post your duty for swap.</div><button class="b b2" id="bpost" style="width:100%;margin-bottom:8px">➕ Post a swap request</button><button class="b x" id="bdone2" style="width:100%;margin-bottom:8px">✅ View Approved Swapped</button>'+(vis.length?vis.map(swapRow).join(''):'<p style="color:var(--mu)">No posted swaps yet.</p>')+'<p style="font-size:.78rem;color:var(--mu)">A swap is completed with <b>Take &amp; give alternate duty</b>: you choose one of your own duties to give in return. It takes effect once DEC approves it.</p><p style="font-size:.78rem;color:var(--mu)">'+(fbOK?'Posts and replies are shared with all staff.':'Posts are saved on this device only.')+(isAdmin?'':' Only the admin can remove posts.')+'</p>');
+  const wasOpen=[...$('md').querySelectorAll('.swi[open]')].map(x=>x.dataset.id);
+  const vis=swaps.filter(x=>isAdmin||needsAdm(x)||(swLive(x)&&!takerOf(x))).sort((a,b)=>needsAdm(b)-needsAdm(a)||swOpen(b)-swOpen(a));
+  open('<h2>📋 Posted Swaps</h2><div style="background:var(--soft);color:var(--ti);border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-weight:700;font-size:.92rem">Posted swaps appear here. Take a colleague’s duty and give one of your own in return, or post your duty for swap.</div><button class="b b2" id="bpost" style="width:100%;margin-bottom:8px">➕ Post a swap request</button><button class="b x" id="bdone2" style="width:100%;margin-bottom:8px">✅ View Approved Swapped</button>'+(vis.length?vis.map(x=>swItem(x,wasOpen)).join(''):'<p style="color:var(--mu)">No posted swaps yet.</p>')+'<p style="font-size:.78rem;color:var(--mu)">A swap is completed with <b>Take &amp; give alternate duty</b>: you choose one of your own duties to give in return. It takes effect once DEC approves it.</p><p style="font-size:.78rem;color:var(--mu)">'+(fbOK?'Posts and replies are shared with all staff.':'Posts are saved on this device only.')+(isAdmin?'':' Only the admin can remove posts.')+'</p>');
   const M=$('md');$('bpost').onclick=()=>postForm();$('bdone2').onclick=approvedView;
   const fillAlt=f=>{const sel=f.querySelector('select'),alt=f.querySelector('.alt'),k=sel.value;
     const sw=swaps.find(x=>'rf'+x.id===f.id),pp=staff().find(x=>key(x)===k);
@@ -1132,7 +1154,7 @@ $('anSave').onclick=()=>{if(!isAdmin)return;const f=$('anFrom').value,t=$('anTo'
   const na=annForm();if(/\{(start|end|dates|days)\}/.test(na.title+' '+na.extra)&&!(f&&t)){m.style.color='var(--dg)';m.textContent='This wording uses dates. Please choose both the start and end dates first.';return}
   ann=na;
   sv('announce2',ann);cloud('announce',ann);renderTick();m.style.color='var(--ti)';m.textContent='\u2705 Saved for everyone.'};
-$('pendBar').onclick=()=>isAdmin?(swaps.some(needsAdm)?board():standbyBoard()):$('adminBtn').click();$('bBoard').onclick=board;$('bDone').onclick=approvedView;$('bSwap').onclick=()=>postForm();$('bStandby').onclick=standbyFlow;$('bSbAdm').onclick=standbyBoard;$('bRosAdm').onclick=()=>rosterAdmin();
+$('pendBar').onclick=()=>isAdmin?(swaps.some(needsAdm)?board():standbyBoard()):$('adminBtn').click();$('bBoard').onclick=$('swapBar').onclick=board;$('bDone').onclick=approvedView;$('bSwap').onclick=()=>postForm();$('bStandby').onclick=standbyFlow;$('bSbAdm').onclick=standbyBoard;$('bRosAdm').onclick=()=>rosterAdmin();
 
 /* ===== Admin password: stored as a salted PBKDF2 record in the database, never in this HTML ===== */
 const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1377,8 +1399,9 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
     b.onclick=()=>{if(on){if(b.dataset.dept==='ee')board();return}try{localStorage.setItem('dept',b.dataset.dept);if(b.dataset.dept==='ee')sessionStorage.setItem('showSwaps','1')}catch(e){}location.href=location.pathname+'?dept='+b.dataset.dept}});
 })();
 fillFilters();render();
-/* show Posted Swaps once, right after the EE department is clicked */
-try{if(IS_EE&&sessionStorage.getItem('showSwaps')){sessionStorage.removeItem('showSwaps');board()}}catch(e){}
+/* remind about available swaps without opening a popup */
+updPend();
+try{sessionStorage.removeItem('showSwaps')}catch(e){}
 </script>
 
 
